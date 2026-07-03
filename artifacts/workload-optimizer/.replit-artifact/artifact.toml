@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "Workload Optimizer"
+title = "LedgerLens"
 version = "1.0.0"
 id = "artifacts/workload-optimizer"
 router = "path"

@@ -18,200 +18,241 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * @summary List all tasks
+ * @summary Request a presigned URL to upload a file
  */
-export const ListTasksQueryParams = zod.object({
-  "status": zod.enum(['todo', 'in_progress', 'done']).optional(),
-  "dueDate": zod.coerce.string().optional().describe('Filter tasks due on a specific date (YYYY-MM-DD)')
+export const RequestUploadUrlBody = zod.object({
+  "name": zod.string(),
+  "size": zod.number(),
+  "contentType": zod.string()
 })
 
-export const ListTasksResponseItem = zod.object({
-  "id": zod.number(),
-  "title": zod.string(),
-  "description": zod.string().nullish(),
-  "status": zod.enum(['todo', 'in_progress', 'done']),
-  "priority": zod.enum(['low', 'medium', 'high', 'urgent']),
-  "estimatedHours": zod.number(),
-  "category": zod.string(),
-  "dueDate": zod.string().nullish().describe('Due date in YYYY-MM-DD format'),
-  "createdAt": zod.string()
+export const RequestUploadUrlResponse = zod.object({
+  "uploadURL": zod.string(),
+  "objectPath": zod.string()
 })
-export const ListTasksResponse = zod.array(ListTasksResponseItem)
 
 
 /**
- * @summary Create a task
+ * @summary List uploaded documents
+ */
+export const ListDocumentsResponseItem = zod.object({
+  "id": zod.number(),
+  "fileName": zod.string(),
+  "objectPath": zod.string(),
+  "contentType": zod.string(),
+  "status": zod.enum(['processing', 'completed', 'failed']),
+  "extractedVendor": zod.string().nullish(),
+  "extractedAmount": zod.number().nullish(),
+  "extractedDate": zod.string().nullish(),
+  "extractedCategory": zod.string().nullish(),
+  "errorMessage": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListDocumentsResponse = zod.array(ListDocumentsResponseItem)
+
+
+/**
+ * @summary Register an uploaded document and extract its data automatically
+ */
+export const CreateDocumentBody = zod.object({
+  "fileName": zod.string(),
+  "objectPath": zod.string(),
+  "contentType": zod.string()
+})
+
+export const CreateDocumentResponse = zod.object({
+  "id": zod.number(),
+  "fileName": zod.string(),
+  "objectPath": zod.string(),
+  "contentType": zod.string(),
+  "status": zod.enum(['processing', 'completed', 'failed']),
+  "extractedVendor": zod.string().nullish(),
+  "extractedAmount": zod.number().nullish(),
+  "extractedDate": zod.string().nullish(),
+  "extractedCategory": zod.string().nullish(),
+  "errorMessage": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Get a document by id
+ */
+export const GetDocumentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetDocumentResponse = zod.object({
+  "id": zod.number(),
+  "fileName": zod.string(),
+  "objectPath": zod.string(),
+  "contentType": zod.string(),
+  "status": zod.enum(['processing', 'completed', 'failed']),
+  "extractedVendor": zod.string().nullish(),
+  "extractedAmount": zod.number().nullish(),
+  "extractedDate": zod.string().nullish(),
+  "extractedCategory": zod.string().nullish(),
+  "errorMessage": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a document
+ */
+export const DeleteDocumentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteDocumentResponse = zod.void()
+
+
+/**
+ * @summary List all transactions
+ */
+export const ListTransactionsQueryParams = zod.object({
+  "type": zod.enum(['income', 'expense']).optional(),
+  "category": zod.coerce.string().optional()
+})
+
+export const ListTransactionsResponseItem = zod.object({
+  "id": zod.number(),
+  "documentId": zod.number().nullish(),
+  "type": zod.enum(['income', 'expense']),
+  "vendor": zod.string(),
+  "amount": zod.number(),
+  "category": zod.string(),
+  "date": zod.string().describe('Date in YYYY-MM-DD format'),
+  "description": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListTransactionsResponse = zod.array(ListTransactionsResponseItem)
+
+
+/**
+ * @summary Manually create a transaction
  */
 
 
 
 
-export const CreateTaskBody = zod.object({
-  "title": zod.string().min(1),
-  "description": zod.string().optional(),
-  "priority": zod.enum(['low', 'medium', 'high', 'urgent']),
-  "estimatedHours": zod.number(),
+export const CreateTransactionBody = zod.object({
+  "type": zod.enum(['income', 'expense']),
+  "vendor": zod.string().min(1),
+  "amount": zod.number(),
   "category": zod.string().min(1),
-  "dueDate": zod.string().optional()
-})
-
-export const CreateTaskResponse = zod.object({
-  "id": zod.number(),
-  "title": zod.string(),
-  "description": zod.string().nullish(),
-  "status": zod.enum(['todo', 'in_progress', 'done']),
-  "priority": zod.enum(['low', 'medium', 'high', 'urgent']),
-  "estimatedHours": zod.number(),
-  "category": zod.string(),
-  "dueDate": zod.string().nullish().describe('Due date in YYYY-MM-DD format'),
-  "createdAt": zod.string()
-})
-
-
-/**
- * @summary Get a task by id
- */
-export const GetTaskParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-export const GetTaskResponse = zod.object({
-  "id": zod.number(),
-  "title": zod.string(),
-  "description": zod.string().nullish(),
-  "status": zod.enum(['todo', 'in_progress', 'done']),
-  "priority": zod.enum(['low', 'medium', 'high', 'urgent']),
-  "estimatedHours": zod.number(),
-  "category": zod.string(),
-  "dueDate": zod.string().nullish().describe('Due date in YYYY-MM-DD format'),
-  "createdAt": zod.string()
-})
-
-
-/**
- * @summary Update a task
- */
-export const UpdateTaskParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-
-
-
-
-export const UpdateTaskBody = zod.object({
-  "title": zod.string().min(1).optional(),
-  "description": zod.string().optional(),
-  "status": zod.enum(['todo', 'in_progress', 'done']).optional(),
-  "priority": zod.enum(['low', 'medium', 'high', 'urgent']).optional(),
-  "estimatedHours": zod.number().optional(),
-  "category": zod.string().min(1).optional(),
-  "dueDate": zod.string().optional()
-})
-
-export const UpdateTaskResponse = zod.object({
-  "id": zod.number(),
-  "title": zod.string(),
-  "description": zod.string().nullish(),
-  "status": zod.enum(['todo', 'in_progress', 'done']),
-  "priority": zod.enum(['low', 'medium', 'high', 'urgent']),
-  "estimatedHours": zod.number(),
-  "category": zod.string(),
-  "dueDate": zod.string().nullish().describe('Due date in YYYY-MM-DD format'),
-  "createdAt": zod.string()
-})
-
-
-/**
- * @summary Delete a task
- */
-export const DeleteTaskParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-export const DeleteTaskResponse = zod.void()
-
-
-/**
- * @summary List daily capacity settings (hours available per weekday)
- */
-export const ListCapacityResponseItem = zod.object({
-  "weekday": zod.number().describe('0 = Sunday .. 6 = Saturday'),
-  "hours": zod.number()
-})
-export const ListCapacityResponse = zod.array(ListCapacityResponseItem)
-
-
-/**
- * @summary Update the capacity hours for a weekday
- */
-export const UpdateCapacityBody = zod.object({
-  "weekday": zod.number(),
-  "hours": zod.number()
-})
-
-export const UpdateCapacityResponse = zod.object({
-  "weekday": zod.number().describe('0 = Sunday .. 6 = Saturday'),
-  "hours": zod.number()
-})
-
-
-/**
- * @summary Overall workload summary (totals, overdue, completion rate)
- */
-export const GetWorkloadSummaryResponse = zod.object({
-  "totalOpenTasks": zod.number(),
-  "totalOpenHours": zod.number(),
-  "overdueCount": zod.number(),
-  "completedThisWeek": zod.number(),
-  "completionRate": zod.number().describe('Percentage of all tasks that are done')
-})
-
-
-/**
- * @summary Upcoming 14-day schedule with hours scheduled vs capacity per day
- */
-export const GetWorkloadScheduleResponseItem = zod.object({
   "date": zod.string(),
-  "weekday": zod.number(),
-  "scheduledHours": zod.number(),
-  "capacityHours": zod.number(),
-  "taskCount": zod.number(),
-  "isOverloaded": zod.boolean()
+  "description": zod.string().optional(),
+  "documentId": zod.number().optional()
 })
-export const GetWorkloadScheduleResponse = zod.array(GetWorkloadScheduleResponseItem)
+
+export const CreateTransactionResponse = zod.object({
+  "id": zod.number(),
+  "documentId": zod.number().nullish(),
+  "type": zod.enum(['income', 'expense']),
+  "vendor": zod.string(),
+  "amount": zod.number(),
+  "category": zod.string(),
+  "date": zod.string().describe('Date in YYYY-MM-DD format'),
+  "description": zod.string().nullish(),
+  "createdAt": zod.string()
+})
 
 
 /**
- * @summary Count and hours of open tasks grouped by priority
+ * @summary Get a transaction by id
  */
-export const GetPriorityBreakdownResponseItem = zod.object({
-  "priority": zod.enum(['low', 'medium', 'high', 'urgent']),
-  "taskCount": zod.number(),
-  "totalHours": zod.number()
+export const GetTransactionParams = zod.object({
+  "id": zod.coerce.number()
 })
-export const GetPriorityBreakdownResponse = zod.array(GetPriorityBreakdownResponseItem)
+
+export const GetTransactionResponse = zod.object({
+  "id": zod.number(),
+  "documentId": zod.number().nullish(),
+  "type": zod.enum(['income', 'expense']),
+  "vendor": zod.string(),
+  "amount": zod.number(),
+  "category": zod.string(),
+  "date": zod.string().describe('Date in YYYY-MM-DD format'),
+  "description": zod.string().nullish(),
+  "createdAt": zod.string()
+})
 
 
 /**
- * @summary Count and hours of open tasks grouped by category
+ * @summary Update a transaction
+ */
+export const UpdateTransactionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+export const UpdateTransactionBody = zod.object({
+  "type": zod.enum(['income', 'expense']).optional(),
+  "vendor": zod.string().min(1).optional(),
+  "amount": zod.number().optional(),
+  "category": zod.string().min(1).optional(),
+  "date": zod.string().optional(),
+  "description": zod.string().optional()
+})
+
+export const UpdateTransactionResponse = zod.object({
+  "id": zod.number(),
+  "documentId": zod.number().nullish(),
+  "type": zod.enum(['income', 'expense']),
+  "vendor": zod.string(),
+  "amount": zod.number(),
+  "category": zod.string(),
+  "date": zod.string().describe('Date in YYYY-MM-DD format'),
+  "description": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a transaction
+ */
+export const DeleteTransactionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteTransactionResponse = zod.void()
+
+
+/**
+ * @summary Overall financial summary (income, expenses, net, this month)
+ */
+export const GetFinancialSummaryResponse = zod.object({
+  "totalIncome": zod.number(),
+  "totalExpenses": zod.number(),
+  "netBalance": zod.number(),
+  "transactionCount": zod.number(),
+  "documentsProcessed": zod.number()
+})
+
+
+/**
+ * @summary Spending grouped by category
  */
 export const GetCategoryBreakdownResponseItem = zod.object({
   "category": zod.string(),
-  "taskCount": zod.number(),
-  "totalHours": zod.number()
+  "transactionCount": zod.number(),
+  "totalAmount": zod.number()
 })
 export const GetCategoryBreakdownResponse = zod.array(GetCategoryBreakdownResponseItem)
 
 
 /**
- * @summary Suggested actions to rebalance an overloaded schedule
+ * @summary Income vs expense trend over the last 6 months
  */
-export const GetRecommendationsResponseItem = zod.object({
-  "id": zod.string(),
-  "message": zod.string(),
-  "severity": zod.enum(['info', 'warning', 'critical'])
+export const GetMonthlyTrendResponseItem = zod.object({
+  "month": zod.string().describe('YYYY-MM'),
+  "income": zod.number(),
+  "expenses": zod.number()
 })
-export const GetRecommendationsResponse = zod.array(GetRecommendationsResponseItem)
+export const GetMonthlyTrendResponse = zod.array(GetMonthlyTrendResponseItem)
 
 

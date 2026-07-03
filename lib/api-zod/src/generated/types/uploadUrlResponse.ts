@@ -6,7 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface DayCapacityUpdate {
-  weekday: number;
-  hours: number;
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
 }

@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface DayCapacity {
-  /** 0 = Sunday .. 6 = Saturday */
-  weekday: number;
-  hours: number;
+export interface DocumentInput {
+  fileName: string;
+  objectPath: string;
+  contentType: string;
 }

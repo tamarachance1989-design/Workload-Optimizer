@@ -1,14 +1,14 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, CheckCircle2, Settings } from "lucide-react";
+import { ScanLine, Receipt, LayoutDashboard } from "lucide-react";
 import { ReactNode } from "react";
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
 
   const navigation = [
-    { name: "Dashboard", href: "/", icon: LayoutDashboard },
-    { name: "Tasks", href: "/tasks", icon: CheckCircle2 },
-    { name: "Settings", href: "/settings", icon: Settings },
+    { name: "Overview", href: "/", icon: LayoutDashboard },
+    { name: "Scan", href: "/scan", icon: ScanLine },
+    { name: "Transactions", href: "/transactions", icon: Receipt },
   ];
 
   return (
@@ -18,9 +18,9 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="flex h-14 items-center border-b border-sidebar-border px-4 lg:h-[60px] lg:px-6">
             <Link href="/" className="flex items-center gap-2 font-bold text-sidebar-foreground">
               <div className="h-6 w-6 rounded-md bg-sidebar-primary flex items-center justify-center text-sidebar-primary-foreground">
-                <CheckCircle2 className="h-4 w-4" />
+                <Receipt className="h-4 w-4" />
               </div>
-              <span className="text-lg">Workload</span>
+              <span className="text-lg">LedgerLens</span>
             </Link>
           </div>
           <div className="flex-1 overflow-auto py-2">

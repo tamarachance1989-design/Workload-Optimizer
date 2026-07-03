@@ -9,126 +9,120 @@ export interface HealthStatus {
   status: string;
 }
 
-export type TaskStatus = typeof TaskStatus[keyof typeof TaskStatus];
+export interface UploadUrlRequest {
+  name: string;
+  size: number;
+  contentType: string;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+}
+
+export type DocumentStatus = typeof DocumentStatus[keyof typeof DocumentStatus];
 
 
-export const TaskStatus = {
-  todo: 'todo',
-  in_progress: 'in_progress',
-  done: 'done',
+export const DocumentStatus = {
+  processing: 'processing',
+  completed: 'completed',
+  failed: 'failed',
 } as const;
 
-export type TaskPriority = typeof TaskPriority[keyof typeof TaskPriority];
-
-
-export const TaskPriority = {
-  low: 'low',
-  medium: 'medium',
-  high: 'high',
-  urgent: 'urgent',
-} as const;
-
-export interface Task {
+export interface Document {
   id: number;
-  title: string;
+  fileName: string;
+  objectPath: string;
+  contentType: string;
+  status: DocumentStatus;
   /** @nullable */
-  description?: string | null;
-  status: TaskStatus;
-  priority: TaskPriority;
-  estimatedHours: number;
-  category: string;
-  /**
-     * Due date in YYYY-MM-DD format
-     * @nullable
-     */
-  dueDate?: string | null;
+  extractedVendor?: string | null;
+  /** @nullable */
+  extractedAmount?: number | null;
+  /** @nullable */
+  extractedDate?: string | null;
+  /** @nullable */
+  extractedCategory?: string | null;
+  /** @nullable */
+  errorMessage?: string | null;
   createdAt: string;
 }
 
-export interface TaskInput {
+export interface DocumentInput {
+  fileName: string;
+  objectPath: string;
+  contentType: string;
+}
+
+export type TransactionType = typeof TransactionType[keyof typeof TransactionType];
+
+
+export const TransactionType = {
+  income: 'income',
+  expense: 'expense',
+} as const;
+
+export interface Transaction {
+  id: number;
+  /** @nullable */
+  documentId?: number | null;
+  type: TransactionType;
+  vendor: string;
+  amount: number;
+  category: string;
+  /** Date in YYYY-MM-DD format */
+  date: string;
+  /** @nullable */
+  description?: string | null;
+  createdAt: string;
+}
+
+export interface TransactionInput {
+  type: TransactionType;
   /** @minLength 1 */
-  title: string;
-  description?: string;
-  priority: TaskPriority;
-  estimatedHours: number;
+  vendor: string;
+  amount: number;
   /** @minLength 1 */
   category: string;
-  dueDate?: string;
+  date: string;
+  description?: string;
+  documentId?: number;
 }
 
-export interface TaskUpdate {
+export interface TransactionUpdate {
+  type?: TransactionType;
   /** @minLength 1 */
-  title?: string;
-  description?: string;
-  status?: TaskStatus;
-  priority?: TaskPriority;
-  estimatedHours?: number;
+  vendor?: string;
+  amount?: number;
   /** @minLength 1 */
   category?: string;
-  dueDate?: string;
+  date?: string;
+  description?: string;
 }
 
-export interface DayCapacity {
-  /** 0 = Sunday .. 6 = Saturday */
-  weekday: number;
-  hours: number;
-}
-
-export interface DayCapacityUpdate {
-  weekday: number;
-  hours: number;
-}
-
-export interface WorkloadSummary {
-  totalOpenTasks: number;
-  totalOpenHours: number;
-  overdueCount: number;
-  completedThisWeek: number;
-  /** Percentage of all tasks that are done */
-  completionRate: number;
-}
-
-export interface DaySchedule {
-  date: string;
-  weekday: number;
-  scheduledHours: number;
-  capacityHours: number;
-  taskCount: number;
-  isOverloaded: boolean;
-}
-
-export interface PriorityBreakdown {
-  priority: TaskPriority;
-  taskCount: number;
-  totalHours: number;
+export interface FinancialSummary {
+  totalIncome: number;
+  totalExpenses: number;
+  netBalance: number;
+  transactionCount: number;
+  documentsProcessed: number;
 }
 
 export interface CategoryBreakdown {
   category: string;
-  taskCount: number;
-  totalHours: number;
+  transactionCount: number;
+  totalAmount: number;
 }
 
-export type RecommendationSeverity = typeof RecommendationSeverity[keyof typeof RecommendationSeverity];
-
-
-export const RecommendationSeverity = {
-  info: 'info',
-  warning: 'warning',
-  critical: 'critical',
-} as const;
-
-export interface Recommendation {
-  id: string;
-  message: string;
-  severity: RecommendationSeverity;
+export interface MonthlyTrend {
+  /** YYYY-MM */
+  month: string;
+  income: number;
+  expenses: number;
 }
 
-export type ListTasksParams = {
-status?: TaskStatus;
-/**
- * Filter tasks due on a specific date (YYYY-MM-DD)
- */
-dueDate?: string;
+export type ListTransactionsParams = {
+type?: TransactionType;
+category?: string;
 };
 

@@ -8,6 +8,6 @@
 
 export interface CategoryBreakdown {
   category: string;
-  taskCount: number;
-  totalHours: number;
+  transactionCount: number;
+  totalAmount: number;
 }

@@ -3,18 +3,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-import Dashboard from "@/pages/dashboard";
-import Tasks from "@/pages/tasks";
-import Settings from "@/pages/settings";
+import Overview from "@/pages/overview";
+import Scan from "@/pages/scan";
+import Transactions from "@/pages/transactions";
 
 const queryClient = new QueryClient();
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Dashboard} />
-      <Route path="/tasks" component={Tasks} />
-      <Route path="/settings" component={Settings} />
+      <Route path="/" component={Overview} />
+      <Route path="/scan" component={Scan} />
+      <Route path="/transactions" component={Transactions} />
       <Route component={NotFound} />
     </Switch>
   );

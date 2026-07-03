@@ -21,17 +21,17 @@ import type {
 
 import type {
   CategoryBreakdown,
-  DayCapacity,
-  DayCapacityUpdate,
-  DaySchedule,
+  Document,
+  DocumentInput,
+  FinancialSummary,
   HealthStatus,
-  ListTasksParams,
-  PriorityBreakdown,
-  Recommendation,
-  Task,
-  TaskInput,
-  TaskUpdate,
-  WorkloadSummary
+  ListTransactionsParams,
+  MonthlyTrend,
+  Transaction,
+  TransactionInput,
+  TransactionUpdate,
+  UploadUrlRequest,
+  UploadUrlResponse
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -139,120 +139,36 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
-export const getListTasksUrl = (params?: ListTasksParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getRequestUploadUrlUrl = () => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/tasks?${stringifiedParams}` : `/api/tasks`
+  return `/api/storage/uploads/request-url`
 }
 
 /**
- * @summary List all tasks
+ * @summary Request a presigned URL to upload a file
  */
-export const listTasks = async (params?: ListTasksParams, options?: RequestInit): Promise<Task[]> => {
+export const requestUploadUrl = async (uploadUrlRequest: UploadUrlRequest, options?: RequestInit): Promise<UploadUrlResponse> => {
 
-  return customFetch<Task[]>(getListTasksUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getListTasksQueryKey = (params?: ListTasksParams,) => {
-    return [
-    `/api/tasks`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getListTasksQueryOptions = <TData = Awaited<ReturnType<typeof listTasks>>, TError = ErrorType<unknown>>(params?: ListTasksParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTasks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getListTasksQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTasks>>> = ({ signal }) => listTasks(params, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTasks>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ListTasksQueryResult = NonNullable<Awaited<ReturnType<typeof listTasks>>>
-export type ListTasksQueryError = ErrorType<unknown>
-
-
-/**
- * @summary List all tasks
- */
-
-export function useListTasks<TData = Awaited<ReturnType<typeof listTasks>>, TError = ErrorType<unknown>>(
- params?: ListTasksParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTasks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getListTasksQueryOptions(params,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const getCreateTaskUrl = () => {
-
-
-
-
-  return `/api/tasks`
-}
-
-/**
- * @summary Create a task
- */
-export const createTask = async (taskInput: TaskInput, options?: RequestInit): Promise<Task> => {
-
-  return customFetch<Task>(getCreateTaskUrl(),
+  return customFetch<UploadUrlResponse>(getRequestUploadUrlUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(taskInput)
+    body: JSON.stringify(uploadUrlRequest)
   }
 );}
 
 
 
 
-export const getCreateTaskMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTask>>, TError,{data: BodyType<TaskInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createTask>>, TError,{data: BodyType<TaskInput>}, TContext> => {
+export const getRequestUploadUrlMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestUploadUrl>>, TError,{data: BodyType<UploadUrlRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestUploadUrl>>, TError,{data: BodyType<UploadUrlRequest>}, TContext> => {
 
-const mutationKey = ['createTask'];
+const mutationKey = ['requestUploadUrl'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -262,10 +178,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTask>>, {data: BodyType<TaskInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestUploadUrl>>, {data: BodyType<UploadUrlRequest>}> = (props) => {
           const {data} = props ?? {};
 
-          return  createTask(data,requestOptions)
+          return  requestUploadUrl(data,requestOptions)
         }
 
 
@@ -275,38 +191,38 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CreateTaskMutationResult = NonNullable<Awaited<ReturnType<typeof createTask>>>
-    export type CreateTaskMutationBody = BodyType<TaskInput>
-    export type CreateTaskMutationError = ErrorType<unknown>
+    export type RequestUploadUrlMutationResult = NonNullable<Awaited<ReturnType<typeof requestUploadUrl>>>
+    export type RequestUploadUrlMutationBody = BodyType<UploadUrlRequest>
+    export type RequestUploadUrlMutationError = ErrorType<unknown>
 
     /**
- * @summary Create a task
+ * @summary Request a presigned URL to upload a file
  */
-export const useCreateTask = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTask>>, TError,{data: BodyType<TaskInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+export const useRequestUploadUrl = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestUploadUrl>>, TError,{data: BodyType<UploadUrlRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof createTask>>,
+        Awaited<ReturnType<typeof requestUploadUrl>>,
         TError,
-        {data: BodyType<TaskInput>},
+        {data: BodyType<UploadUrlRequest>},
         TContext
       > => {
-      return useMutation(getCreateTaskMutationOptions(options));
+      return useMutation(getRequestUploadUrlMutationOptions(options));
     }
 
-export const getGetTaskUrl = (id: number,) => {
+export const getListDocumentsUrl = () => {
 
 
 
 
-  return `/api/tasks/${id}`
+  return `/api/documents`
 }
 
 /**
- * @summary Get a task by id
+ * @summary List uploaded documents
  */
-export const getTask = async (id: number, options?: RequestInit): Promise<Task> => {
+export const listDocuments = async ( options?: RequestInit): Promise<Document[]> => {
 
-  return customFetch<Task>(getGetTaskUrl(id),
+  return customFetch<Document[]>(getListDocumentsUrl(),
   {
     ...options,
     method: 'GET'
@@ -319,45 +235,45 @@ export const getTask = async (id: number, options?: RequestInit): Promise<Task> 
 
 
 
-export const getGetTaskQueryKey = (id: number,) => {
+export const getListDocumentsQueryKey = () => {
     return [
-    `/api/tasks/${id}`
+    `/api/documents`
     ] as const;
     }
 
 
-export const getGetTaskQueryOptions = <TData = Awaited<ReturnType<typeof getTask>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTask>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof listDocuments>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetTaskQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getListDocumentsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTask>>> = ({ signal }) => getTask(id, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listDocuments>>> = ({ signal }) => listDocuments({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTask>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listDocuments>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetTaskQueryResult = NonNullable<Awaited<ReturnType<typeof getTask>>>
-export type GetTaskQueryError = ErrorType<void>
+export type ListDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeof listDocuments>>>
+export type ListDocumentsQueryError = ErrorType<unknown>
 
 
 /**
- * @summary Get a task by id
+ * @summary List uploaded documents
  */
 
-export function useGetTask<TData = Awaited<ReturnType<typeof getTask>>, TError = ErrorType<void>>(
- id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTask>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export function useListDocuments<TData = Awaited<ReturnType<typeof listDocuments>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetTaskQueryOptions(id,options)
+  const queryOptions = getListDocumentsQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -370,37 +286,36 @@ export function useGetTask<TData = Awaited<ReturnType<typeof getTask>>, TError =
 
 
 
-export const getUpdateTaskUrl = (id: number,) => {
+export const getCreateDocumentUrl = () => {
 
 
 
 
-  return `/api/tasks/${id}`
+  return `/api/documents`
 }
 
 /**
- * @summary Update a task
+ * @summary Register an uploaded document and extract its data automatically
  */
-export const updateTask = async (id: number,
-    taskUpdate: TaskUpdate, options?: RequestInit): Promise<Task> => {
+export const createDocument = async (documentInput: DocumentInput, options?: RequestInit): Promise<Document> => {
 
-  return customFetch<Task>(getUpdateTaskUrl(id),
+  return customFetch<Document>(getCreateDocumentUrl(),
   {
     ...options,
-    method: 'PATCH',
+    method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(taskUpdate)
+    body: JSON.stringify(documentInput)
   }
 );}
 
 
 
 
-export const getUpdateTaskMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTask>>, TError,{id: number;data: BodyType<TaskUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateTask>>, TError,{id: number;data: BodyType<TaskUpdate>}, TContext> => {
+export const getCreateDocumentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDocument>>, TError,{data: BodyType<DocumentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createDocument>>, TError,{data: BodyType<DocumentInput>}, TContext> => {
 
-const mutationKey = ['updateTask'];
+const mutationKey = ['createDocument'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -410,10 +325,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTask>>, {id: number;data: BodyType<TaskUpdate>}> = (props) => {
-          const {id,data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createDocument>>, {data: BodyType<DocumentInput>}> = (props) => {
+          const {data} = props ?? {};
 
-          return  updateTask(id,data,requestOptions)
+          return  createDocument(data,requestOptions)
         }
 
 
@@ -423,38 +338,115 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UpdateTaskMutationResult = NonNullable<Awaited<ReturnType<typeof updateTask>>>
-    export type UpdateTaskMutationBody = BodyType<TaskUpdate>
-    export type UpdateTaskMutationError = ErrorType<void>
+    export type CreateDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof createDocument>>>
+    export type CreateDocumentMutationBody = BodyType<DocumentInput>
+    export type CreateDocumentMutationError = ErrorType<unknown>
 
     /**
- * @summary Update a task
+ * @summary Register an uploaded document and extract its data automatically
  */
-export const useUpdateTask = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTask>>, TError,{id: number;data: BodyType<TaskUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+export const useCreateDocument = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDocument>>, TError,{data: BodyType<DocumentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof updateTask>>,
+        Awaited<ReturnType<typeof createDocument>>,
         TError,
-        {id: number;data: BodyType<TaskUpdate>},
+        {data: BodyType<DocumentInput>},
         TContext
       > => {
-      return useMutation(getUpdateTaskMutationOptions(options));
+      return useMutation(getCreateDocumentMutationOptions(options));
     }
 
-export const getDeleteTaskUrl = (id: number,) => {
+export const getGetDocumentUrl = (id: number,) => {
 
 
 
 
-  return `/api/tasks/${id}`
+  return `/api/documents/${id}`
 }
 
 /**
- * @summary Delete a task
+ * @summary Get a document by id
  */
-export const deleteTask = async (id: number, options?: RequestInit): Promise<void> => {
+export const getDocument = async (id: number, options?: RequestInit): Promise<Document> => {
 
-  return customFetch<void>(getDeleteTaskUrl(id),
+  return customFetch<Document>(getGetDocumentUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDocumentQueryKey = (id: number,) => {
+    return [
+    `/api/documents/${id}`
+    ] as const;
+    }
+
+
+export const getGetDocumentQueryOptions = <TData = Awaited<ReturnType<typeof getDocument>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDocumentQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDocument>>> = ({ signal }) => getDocument(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDocument>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof getDocument>>>
+export type GetDocumentQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get a document by id
+ */
+
+export function useGetDocument<TData = Awaited<ReturnType<typeof getDocument>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDocumentQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteDocumentUrl = (id: number,) => {
+
+
+
+
+  return `/api/documents/${id}`
+}
+
+/**
+ * @summary Delete a document
+ */
+export const deleteDocument = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteDocumentUrl(id),
   {
     ...options,
     method: 'DELETE'
@@ -466,11 +458,11 @@ export const deleteTask = async (id: number, options?: RequestInit): Promise<voi
 
 
 
-export const getDeleteTaskMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTask>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteTask>>, TError,{id: number}, TContext> => {
+export const getDeleteDocumentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDocument>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteDocument>>, TError,{id: number}, TContext> => {
 
-const mutationKey = ['deleteTask'];
+const mutationKey = ['deleteDocument'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -480,10 +472,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTask>>, {id: number}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteDocument>>, {id: number}> = (props) => {
           const {id} = props ?? {};
 
-          return  deleteTask(id,requestOptions)
+          return  deleteDocument(id,requestOptions)
         }
 
 
@@ -493,38 +485,45 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type DeleteTaskMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTask>>>
+    export type DeleteDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteDocument>>>
 
-    export type DeleteTaskMutationError = ErrorType<void>
+    export type DeleteDocumentMutationError = ErrorType<void>
 
     /**
- * @summary Delete a task
+ * @summary Delete a document
  */
-export const useDeleteTask = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTask>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+export const useDeleteDocument = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDocument>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof deleteTask>>,
+        Awaited<ReturnType<typeof deleteDocument>>,
         TError,
         {id: number},
         TContext
       > => {
-      return useMutation(getDeleteTaskMutationOptions(options));
+      return useMutation(getDeleteDocumentMutationOptions(options));
     }
 
-export const getListCapacityUrl = () => {
+export const getListTransactionsUrl = (params?: ListTransactionsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/capacity`
+  return stringifiedParams.length > 0 ? `/api/transactions?${stringifiedParams}` : `/api/transactions`
 }
 
 /**
- * @summary List daily capacity settings (hours available per weekday)
+ * @summary List all transactions
  */
-export const listCapacity = async ( options?: RequestInit): Promise<DayCapacity[]> => {
+export const listTransactions = async (params?: ListTransactionsParams, options?: RequestInit): Promise<Transaction[]> => {
 
-  return customFetch<DayCapacity[]>(getListCapacityUrl(),
+  return customFetch<Transaction[]>(getListTransactionsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -537,45 +536,45 @@ export const listCapacity = async ( options?: RequestInit): Promise<DayCapacity[
 
 
 
-export const getListCapacityQueryKey = () => {
+export const getListTransactionsQueryKey = (params?: ListTransactionsParams,) => {
     return [
-    `/api/capacity`
+    `/api/transactions`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListCapacityQueryOptions = <TData = Awaited<ReturnType<typeof listCapacity>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCapacity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof listTransactions>>, TError = ErrorType<unknown>>(params?: ListTransactionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTransactions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListCapacityQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListTransactionsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCapacity>>> = ({ signal }) => listCapacity({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTransactions>>> = ({ signal }) => listTransactions(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCapacity>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTransactions>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type ListCapacityQueryResult = NonNullable<Awaited<ReturnType<typeof listCapacity>>>
-export type ListCapacityQueryError = ErrorType<unknown>
+export type ListTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof listTransactions>>>
+export type ListTransactionsQueryError = ErrorType<unknown>
 
 
 /**
- * @summary List daily capacity settings (hours available per weekday)
+ * @summary List all transactions
  */
 
-export function useListCapacity<TData = Awaited<ReturnType<typeof listCapacity>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCapacity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export function useListTransactions<TData = Awaited<ReturnType<typeof listTransactions>>, TError = ErrorType<unknown>>(
+ params?: ListTransactionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTransactions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getListCapacityQueryOptions(options)
+  const queryOptions = getListTransactionsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -588,36 +587,36 @@ export function useListCapacity<TData = Awaited<ReturnType<typeof listCapacity>>
 
 
 
-export const getUpdateCapacityUrl = () => {
+export const getCreateTransactionUrl = () => {
 
 
 
 
-  return `/api/capacity`
+  return `/api/transactions`
 }
 
 /**
- * @summary Update the capacity hours for a weekday
+ * @summary Manually create a transaction
  */
-export const updateCapacity = async (dayCapacityUpdate: DayCapacityUpdate, options?: RequestInit): Promise<DayCapacity> => {
+export const createTransaction = async (transactionInput: TransactionInput, options?: RequestInit): Promise<Transaction> => {
 
-  return customFetch<DayCapacity>(getUpdateCapacityUrl(),
+  return customFetch<Transaction>(getCreateTransactionUrl(),
   {
     ...options,
-    method: 'PATCH',
+    method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(dayCapacityUpdate)
+    body: JSON.stringify(transactionInput)
   }
 );}
 
 
 
 
-export const getUpdateCapacityMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCapacity>>, TError,{data: BodyType<DayCapacityUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateCapacity>>, TError,{data: BodyType<DayCapacityUpdate>}, TContext> => {
+export const getCreateTransactionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTransaction>>, TError,{data: BodyType<TransactionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTransaction>>, TError,{data: BodyType<TransactionInput>}, TContext> => {
 
-const mutationKey = ['updateCapacity'];
+const mutationKey = ['createTransaction'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -627,10 +626,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCapacity>>, {data: BodyType<DayCapacityUpdate>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTransaction>>, {data: BodyType<TransactionInput>}> = (props) => {
           const {data} = props ?? {};
 
-          return  updateCapacity(data,requestOptions)
+          return  createTransaction(data,requestOptions)
         }
 
 
@@ -640,25 +639,243 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UpdateCapacityMutationResult = NonNullable<Awaited<ReturnType<typeof updateCapacity>>>
-    export type UpdateCapacityMutationBody = BodyType<DayCapacityUpdate>
-    export type UpdateCapacityMutationError = ErrorType<unknown>
+    export type CreateTransactionMutationResult = NonNullable<Awaited<ReturnType<typeof createTransaction>>>
+    export type CreateTransactionMutationBody = BodyType<TransactionInput>
+    export type CreateTransactionMutationError = ErrorType<unknown>
 
     /**
- * @summary Update the capacity hours for a weekday
+ * @summary Manually create a transaction
  */
-export const useUpdateCapacity = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCapacity>>, TError,{data: BodyType<DayCapacityUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+export const useCreateTransaction = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTransaction>>, TError,{data: BodyType<TransactionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof updateCapacity>>,
+        Awaited<ReturnType<typeof createTransaction>>,
         TError,
-        {data: BodyType<DayCapacityUpdate>},
+        {data: BodyType<TransactionInput>},
         TContext
       > => {
-      return useMutation(getUpdateCapacityMutationOptions(options));
+      return useMutation(getCreateTransactionMutationOptions(options));
     }
 
-export const getGetWorkloadSummaryUrl = () => {
+export const getGetTransactionUrl = (id: number,) => {
+
+
+
+
+  return `/api/transactions/${id}`
+}
+
+/**
+ * @summary Get a transaction by id
+ */
+export const getTransaction = async (id: number, options?: RequestInit): Promise<Transaction> => {
+
+  return customFetch<Transaction>(getGetTransactionUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTransactionQueryKey = (id: number,) => {
+    return [
+    `/api/transactions/${id}`
+    ] as const;
+    }
+
+
+export const getGetTransactionQueryOptions = <TData = Awaited<ReturnType<typeof getTransaction>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTransaction>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTransactionQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTransaction>>> = ({ signal }) => getTransaction(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTransaction>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetTransactionQueryResult = NonNullable<Awaited<ReturnType<typeof getTransaction>>>
+export type GetTransactionQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get a transaction by id
+ */
+
+export function useGetTransaction<TData = Awaited<ReturnType<typeof getTransaction>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTransaction>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetTransactionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateTransactionUrl = (id: number,) => {
+
+
+
+
+  return `/api/transactions/${id}`
+}
+
+/**
+ * @summary Update a transaction
+ */
+export const updateTransaction = async (id: number,
+    transactionUpdate: TransactionUpdate, options?: RequestInit): Promise<Transaction> => {
+
+  return customFetch<Transaction>(getUpdateTransactionUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(transactionUpdate)
+  }
+);}
+
+
+
+
+export const getUpdateTransactionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTransaction>>, TError,{id: number;data: BodyType<TransactionUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateTransaction>>, TError,{id: number;data: BodyType<TransactionUpdate>}, TContext> => {
+
+const mutationKey = ['updateTransaction'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTransaction>>, {id: number;data: BodyType<TransactionUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateTransaction(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateTransactionMutationResult = NonNullable<Awaited<ReturnType<typeof updateTransaction>>>
+    export type UpdateTransactionMutationBody = BodyType<TransactionUpdate>
+    export type UpdateTransactionMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a transaction
+ */
+export const useUpdateTransaction = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTransaction>>, TError,{id: number;data: BodyType<TransactionUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateTransaction>>,
+        TError,
+        {id: number;data: BodyType<TransactionUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateTransactionMutationOptions(options));
+    }
+
+export const getDeleteTransactionUrl = (id: number,) => {
+
+
+
+
+  return `/api/transactions/${id}`
+}
+
+/**
+ * @summary Delete a transaction
+ */
+export const deleteTransaction = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteTransactionUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteTransactionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTransaction>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteTransaction>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteTransaction'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTransaction>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteTransaction(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteTransactionMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTransaction>>>
+
+    export type DeleteTransactionMutationError = ErrorType<void>
+
+    /**
+ * @summary Delete a transaction
+ */
+export const useDeleteTransaction = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTransaction>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteTransaction>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteTransactionMutationOptions(options));
+    }
+
+export const getGetFinancialSummaryUrl = () => {
 
 
 
@@ -667,11 +884,11 @@ export const getGetWorkloadSummaryUrl = () => {
 }
 
 /**
- * @summary Overall workload summary (totals, overdue, completion rate)
+ * @summary Overall financial summary (income, expenses, net, this month)
  */
-export const getWorkloadSummary = async ( options?: RequestInit): Promise<WorkloadSummary> => {
+export const getFinancialSummary = async ( options?: RequestInit): Promise<FinancialSummary> => {
 
-  return customFetch<WorkloadSummary>(getGetWorkloadSummaryUrl(),
+  return customFetch<FinancialSummary>(getGetFinancialSummaryUrl(),
   {
     ...options,
     method: 'GET'
@@ -684,199 +901,45 @@ export const getWorkloadSummary = async ( options?: RequestInit): Promise<Worklo
 
 
 
-export const getGetWorkloadSummaryQueryKey = () => {
+export const getGetFinancialSummaryQueryKey = () => {
     return [
     `/api/insights/summary`
     ] as const;
     }
 
 
-export const getGetWorkloadSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getWorkloadSummary>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkloadSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetFinancialSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getFinancialSummary>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFinancialSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWorkloadSummaryQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetFinancialSummaryQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkloadSummary>>> = ({ signal }) => getWorkloadSummary({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFinancialSummary>>> = ({ signal }) => getFinancialSummary({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkloadSummary>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFinancialSummary>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetWorkloadSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkloadSummary>>>
-export type GetWorkloadSummaryQueryError = ErrorType<unknown>
+export type GetFinancialSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getFinancialSummary>>>
+export type GetFinancialSummaryQueryError = ErrorType<unknown>
 
 
 /**
- * @summary Overall workload summary (totals, overdue, completion rate)
+ * @summary Overall financial summary (income, expenses, net, this month)
  */
 
-export function useGetWorkloadSummary<TData = Awaited<ReturnType<typeof getWorkloadSummary>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkloadSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export function useGetFinancialSummary<TData = Awaited<ReturnType<typeof getFinancialSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFinancialSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetWorkloadSummaryQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const getGetWorkloadScheduleUrl = () => {
-
-
-
-
-  return `/api/insights/schedule`
-}
-
-/**
- * @summary Upcoming 14-day schedule with hours scheduled vs capacity per day
- */
-export const getWorkloadSchedule = async ( options?: RequestInit): Promise<DaySchedule[]> => {
-
-  return customFetch<DaySchedule[]>(getGetWorkloadScheduleUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetWorkloadScheduleQueryKey = () => {
-    return [
-    `/api/insights/schedule`
-    ] as const;
-    }
-
-
-export const getGetWorkloadScheduleQueryOptions = <TData = Awaited<ReturnType<typeof getWorkloadSchedule>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkloadSchedule>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetWorkloadScheduleQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkloadSchedule>>> = ({ signal }) => getWorkloadSchedule({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkloadSchedule>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type GetWorkloadScheduleQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkloadSchedule>>>
-export type GetWorkloadScheduleQueryError = ErrorType<unknown>
-
-
-/**
- * @summary Upcoming 14-day schedule with hours scheduled vs capacity per day
- */
-
-export function useGetWorkloadSchedule<TData = Awaited<ReturnType<typeof getWorkloadSchedule>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkloadSchedule>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getGetWorkloadScheduleQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const getGetPriorityBreakdownUrl = () => {
-
-
-
-
-  return `/api/insights/priority-breakdown`
-}
-
-/**
- * @summary Count and hours of open tasks grouped by priority
- */
-export const getPriorityBreakdown = async ( options?: RequestInit): Promise<PriorityBreakdown[]> => {
-
-  return customFetch<PriorityBreakdown[]>(getGetPriorityBreakdownUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetPriorityBreakdownQueryKey = () => {
-    return [
-    `/api/insights/priority-breakdown`
-    ] as const;
-    }
-
-
-export const getGetPriorityBreakdownQueryOptions = <TData = Awaited<ReturnType<typeof getPriorityBreakdown>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPriorityBreakdown>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetPriorityBreakdownQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPriorityBreakdown>>> = ({ signal }) => getPriorityBreakdown({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPriorityBreakdown>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type GetPriorityBreakdownQueryResult = NonNullable<Awaited<ReturnType<typeof getPriorityBreakdown>>>
-export type GetPriorityBreakdownQueryError = ErrorType<unknown>
-
-
-/**
- * @summary Count and hours of open tasks grouped by priority
- */
-
-export function useGetPriorityBreakdown<TData = Awaited<ReturnType<typeof getPriorityBreakdown>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPriorityBreakdown>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getGetPriorityBreakdownQueryOptions(options)
+  const queryOptions = getGetFinancialSummaryQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -898,7 +961,7 @@ export const getGetCategoryBreakdownUrl = () => {
 }
 
 /**
- * @summary Count and hours of open tasks grouped by category
+ * @summary Spending grouped by category
  */
 export const getCategoryBreakdown = async ( options?: RequestInit): Promise<CategoryBreakdown[]> => {
 
@@ -945,7 +1008,7 @@ export type GetCategoryBreakdownQueryError = ErrorType<unknown>
 
 
 /**
- * @summary Count and hours of open tasks grouped by category
+ * @summary Spending grouped by category
  */
 
 export function useGetCategoryBreakdown<TData = Awaited<ReturnType<typeof getCategoryBreakdown>>, TError = ErrorType<unknown>>(
@@ -966,20 +1029,20 @@ export function useGetCategoryBreakdown<TData = Awaited<ReturnType<typeof getCat
 
 
 
-export const getGetRecommendationsUrl = () => {
+export const getGetMonthlyTrendUrl = () => {
 
 
 
 
-  return `/api/insights/recommendations`
+  return `/api/insights/monthly-trend`
 }
 
 /**
- * @summary Suggested actions to rebalance an overloaded schedule
+ * @summary Income vs expense trend over the last 6 months
  */
-export const getRecommendations = async ( options?: RequestInit): Promise<Recommendation[]> => {
+export const getMonthlyTrend = async ( options?: RequestInit): Promise<MonthlyTrend[]> => {
 
-  return customFetch<Recommendation[]>(getGetRecommendationsUrl(),
+  return customFetch<MonthlyTrend[]>(getGetMonthlyTrendUrl(),
   {
     ...options,
     method: 'GET'
@@ -992,45 +1055,45 @@ export const getRecommendations = async ( options?: RequestInit): Promise<Recomm
 
 
 
-export const getGetRecommendationsQueryKey = () => {
+export const getGetMonthlyTrendQueryKey = () => {
     return [
-    `/api/insights/recommendations`
+    `/api/insights/monthly-trend`
     ] as const;
     }
 
 
-export const getGetRecommendationsQueryOptions = <TData = Awaited<ReturnType<typeof getRecommendations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecommendations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetMonthlyTrendQueryOptions = <TData = Awaited<ReturnType<typeof getMonthlyTrend>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonthlyTrend>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetRecommendationsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetMonthlyTrendQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecommendations>>> = ({ signal }) => getRecommendations({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonthlyTrend>>> = ({ signal }) => getMonthlyTrend({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecommendations>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonthlyTrend>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetRecommendationsQueryResult = NonNullable<Awaited<ReturnType<typeof getRecommendations>>>
-export type GetRecommendationsQueryError = ErrorType<unknown>
+export type GetMonthlyTrendQueryResult = NonNullable<Awaited<ReturnType<typeof getMonthlyTrend>>>
+export type GetMonthlyTrendQueryError = ErrorType<unknown>
 
 
 /**
- * @summary Suggested actions to rebalance an overloaded schedule
+ * @summary Income vs expense trend over the last 6 months
  */
 
-export function useGetRecommendations<TData = Awaited<ReturnType<typeof getRecommendations>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecommendations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export function useGetMonthlyTrend<TData = Awaited<ReturnType<typeof getMonthlyTrend>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonthlyTrend>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetRecommendationsQueryOptions(options)
+  const queryOptions = getGetMonthlyTrendQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
