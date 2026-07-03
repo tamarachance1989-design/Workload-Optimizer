@@ -1,0 +1,1 @@
+- [Drizzle timestamp columns vs Zod string schemas](drizzle-timestamp-zod-serialization.md) — orval-generated response schemas expect ISO strings; drizzle `timestamp()` columns return JS `Date` objects and fail `.parse()` at runtime.

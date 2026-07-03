@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Workload Optimizer"
+version = "1.0.0"
+id = "artifacts/workload-optimizer"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22531
+
+[services.development]
+run = "pnpm --filter @workspace/workload-optimizer run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/workload-optimizer", "run", "build" ]
+publicDir = "artifacts/workload-optimizer/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22531"
+BASE_PATH = "/"

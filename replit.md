@@ -1,10 +1,11 @@
-# [Project name]
+# Workload Optimizer
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A task manager and workload analytics app that helps you see your workload at a glance, catch overload before it happens, and stay in control of your schedule.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000, routed at `/api`)
+- `pnpm --filter @workspace/workload-optimizer run dev` — run the frontend (routed at `/`)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -19,26 +20,35 @@ _Replace the heading above with the project's name, and this line with one sente
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Frontend: React + Vite, Recharts for charts
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — source of truth for the API contract (tasks CRUD, capacity, insights endpoints)
+- `lib/db/src/schema/tasks.ts`, `lib/db/src/schema/capacity.ts` — DB schema (tasks table, day-of-week capacity table)
+- `artifacts/api-server/src/routes/` — Express routes: `tasks.ts`, `capacity.ts`, `insights.ts`
+- `artifacts/workload-optimizer/src/pages/` — frontend pages: Dashboard (`/`), Tasks (`/tasks`), Settings (`/settings`)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Insights (summary, schedule outlook, priority/category breakdowns, recommendations) are computed server-side in `insights.ts` from tasks + capacity rather than duplicated in the frontend.
+- Capacity is modeled per day-of-week (0-6), not per calendar date, so a user sets a recurring weekly schedule once.
+- Drizzle `timestamp()` columns return native `Date` objects, but generated Zod response schemas expect ISO strings — route handlers must serialize dates before `.parse()` (see gotcha below).
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Dashboard**: "Command Center" view — open/overdue/completed task counts, completion rate, 7-day scheduled-hours-vs-capacity chart, priority and category breakdowns, and auto-generated recommendations/warnings (e.g. overdue tasks, overloaded days).
+- **Tasks**: full CRUD task list with status filtering, priority/category tags, due dates, and estimated hours.
+- **Settings**: weekly capacity editor — set how many hours you can realistically work each day of the week.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Calm, bold, "in-control" visual tone (Deep Green theme, Plus Jakarta Sans) — avoid generic gray/white default UI aesthetics.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Any route returning a `timestamp()` DB column must convert `Date` → ISO string (`.toISOString()`) before validating against the generated Zod response schema, or it will throw a 500 ZodError at runtime (types won't catch this).
+- Run `pnpm run typecheck:libs` after changing `lib/db` schema files before typechecking artifacts that import from `@workspace/db` — otherwise stale declarations cause false "missing export" errors.
 
 ## Pointers
 
