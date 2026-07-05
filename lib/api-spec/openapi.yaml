@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication and account security
   - name: storage
     description: File storage operations
   - name: documents
@@ -18,6 +20,8 @@ tags:
     description: Accounting ledger transactions
   - name: insights
     description: Financial insights and summaries
+  - name: reports
+    description: Formal financial statements
 paths:
   /healthz:
     get:
@@ -32,6 +36,116 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Create a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Account created and session started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "409":
+          description: Username already taken
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in with username and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Session started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: End the current session
+      responses:
+        "204":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get the currently authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change the current user's password (resets the 90-day expiry)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Invalid input or incorrect current password
+        "401":
+          description: Not authenticated
+
+  /auth/settings:
+    patch:
+      operationId: updateSettings
+      tags: [auth]
+      summary: Update user preferences (e.g. theme color)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSettingsInput"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
 
   /storage/uploads/request-url:
     post:
@@ -252,6 +366,21 @@ paths:
                 items:
                   $ref: "#/components/schemas/CategoryBreakdown"
 
+  /insights/bills-due:
+    get:
+      operationId: getBillsDue
+      tags: [insights]
+      summary: Unpaid expense transactions (bills), sorted by due date
+      responses:
+        "200":
+          description: Bills due or overdue
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BillDue"
+
   /insights/monthly-trend:
     get:
       operationId: getMonthlyTrend
@@ -267,6 +396,43 @@ paths:
                 items:
                   $ref: "#/components/schemas/MonthlyTrend"
 
+  /reports/income-statement:
+    get:
+      operationId: getIncomeStatement
+      tags: [reports]
+      summary: Profit & Loss / Income Statement
+      parameters:
+        - name: startDate
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Income statement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncomeStatement"
+
+  /reports/balance-sheet:
+    get:
+      operationId: getBalanceSheet
+      tags: [reports]
+      summary: Simplified balance sheet (cash on hand, outstanding bills, equity)
+      responses:
+        "200":
+          description: Balance sheet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BalanceSheet"
+
 components:
   schemas:
     HealthStatus:
@@ -276,6 +442,72 @@ components:
           type: string
       required:
         - status
+
+    RegisterInput:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 64
+        password:
+          type: string
+          minLength: 8
+
+    LoginInput:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    ChangePasswordInput:
+      type: object
+      required:
+        - currentPassword
+        - newPassword
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+
+    UpdateSettingsInput:
+      type: object
+      properties:
+        themeColor:
+          type: string
+
+    AuthUser:
+      type: object
+      required:
+        - id
+        - username
+        - themeColor
+        - passwordChangedAt
+        - mustChangePassword
+        - daysUntilPasswordExpires
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        themeColor:
+          type: string
+        passwordChangedAt:
+          type: string
+        mustChangePassword:
+          type: boolean
+        daysUntilPasswordExpires:
+          type: integer
 
     UploadUrlRequest:
       type: object
@@ -317,6 +549,8 @@ components:
         - createdAt
       properties:
         id:
+          type: integer
+        userId:
           type: integer
         fileName:
           type: string
@@ -366,6 +600,7 @@ components:
         - amount
         - category
         - date
+        - paid
         - createdAt
       properties:
         id:
@@ -385,6 +620,11 @@ components:
           description: Date in YYYY-MM-DD format
         description:
           type: ["string", "null"]
+        dueDate:
+          type: ["string", "null"]
+          description: Date the bill is due, YYYY-MM-DD format
+        paid:
+          type: boolean
         createdAt:
           type: string
 
@@ -413,6 +653,10 @@ components:
           type: string
         documentId:
           type: integer
+        dueDate:
+          type: string
+        paid:
+          type: boolean
 
     TransactionUpdate:
       type: object
@@ -431,6 +675,10 @@ components:
           type: string
         description:
           type: string
+        dueDate:
+          type: string
+        paid:
+          type: boolean
 
     FinancialSummary:
       type: object
@@ -479,4 +727,95 @@ components:
         income:
           type: number
         expenses:
+          type: number
+
+    BillStatus:
+      type: string
+      enum: [upcoming, due-soon, overdue]
+
+    BillDue:
+      type: object
+      required:
+        - id
+        - vendor
+        - amount
+        - category
+        - dueDate
+        - status
+      properties:
+        id:
+          type: integer
+        vendor:
+          type: string
+        amount:
+          type: number
+        category:
+          type: string
+        dueDate:
+          type: string
+        status:
+          $ref: "#/components/schemas/BillStatus"
+
+    ReportLineItem:
+      type: object
+      required:
+        - category
+        - amount
+      properties:
+        category:
+          type: string
+        amount:
+          type: number
+
+    IncomeStatement:
+      type: object
+      required:
+        - periodStart
+        - periodEnd
+        - income
+        - totalIncome
+        - expenses
+        - totalExpenses
+        - netIncome
+      properties:
+        periodStart:
+          type: string
+        periodEnd:
+          type: string
+        income:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLineItem"
+        totalIncome:
+          type: number
+        expenses:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLineItem"
+        totalExpenses:
+          type: number
+        netIncome:
+          type: number
+
+    BalanceSheet:
+      type: object
+      required:
+        - asOfDate
+        - cashOnHand
+        - totalAssets
+        - outstandingBills
+        - totalLiabilities
+        - equity
+      properties:
+        asOfDate:
+          type: string
+        cashOnHand:
+          type: number
+        totalAssets:
+          type: number
+        outstandingBills:
+          type: number
+        totalLiabilities:
+          type: number
+        equity:
           type: number

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { ScanLine, Receipt, LayoutDashboard } from "lucide-react";
+import { ScanLine, Receipt, LayoutDashboard, FileBarChart, Settings as SettingsIcon } from "lucide-react";
 import { ReactNode } from "react";
+import { BillsDueBanner } from "@/components/bills-due-banner";
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -9,6 +10,8 @@ export function Layout({ children }: { children: ReactNode }) {
     { name: "Overview", href: "/", icon: LayoutDashboard },
     { name: "Scan", href: "/scan", icon: ScanLine },
     { name: "Transactions", href: "/transactions", icon: Receipt },
+    { name: "Reports", href: "/reports", icon: FileBarChart },
+    { name: "Settings", href: "/settings", icon: SettingsIcon },
   ];
 
   return (
@@ -50,7 +53,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <div className="flex flex-col flex-1 overflow-hidden">
         {/* Mobile header could go here */}
         <main className="flex-1 overflow-y-auto p-4 md:p-8">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-6xl space-y-4">
+            <BillsDueBanner />
             {children}
           </div>
         </main>

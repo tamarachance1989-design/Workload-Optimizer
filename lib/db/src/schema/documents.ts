@@ -1,8 +1,12 @@
-import { pgTable, serial, text, timestamp, real } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, real, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
+import { usersTable } from "./users";
 
 export const documentsTable = pgTable("documents", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
   fileName: text("file_name").notNull(),
   objectPath: text("object_path").notNull(),
   contentType: text("content_type").notNull(),

@@ -19,5 +19,11 @@ export interface Transaction {
   date: string;
   /** @nullable */
   description?: string | null;
+  /**
+     * Date the bill is due, YYYY-MM-DD format
+     * @nullable
+     */
+  dueDate?: string | null;
+  paid: boolean;
   createdAt: string;
 }

@@ -17,4 +17,6 @@ export interface TransactionInput {
   date: string;
   description?: string;
   documentId?: number;
+  dueDate?: string;
+  paid?: boolean;
 }

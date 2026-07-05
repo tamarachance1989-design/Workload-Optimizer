@@ -16,4 +16,6 @@ export interface TransactionUpdate {
   category?: string;
   date?: string;
   description?: string;
+  dueDate?: string;
+  paid?: boolean;
 }

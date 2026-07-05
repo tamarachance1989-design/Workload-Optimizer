@@ -18,6 +18,107 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary Create a new account
+ */
+export const registerBodyUsernameMin = 3;
+export const registerBodyUsernameMax = 64;
+
+export const registerBodyPasswordMin = 8;
+
+
+
+export const RegisterBody = zod.object({
+  "username": zod.string().min(registerBodyUsernameMin).max(registerBodyUsernameMax),
+  "password": zod.string().min(registerBodyPasswordMin)
+})
+
+export const RegisterResponse = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "themeColor": zod.string(),
+  "passwordChangedAt": zod.string(),
+  "mustChangePassword": zod.boolean(),
+  "daysUntilPasswordExpires": zod.number()
+})
+
+
+/**
+ * @summary Log in with username and password
+ */
+export const LoginBody = zod.object({
+  "username": zod.string(),
+  "password": zod.string()
+})
+
+export const LoginResponse = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "themeColor": zod.string(),
+  "passwordChangedAt": zod.string(),
+  "mustChangePassword": zod.boolean(),
+  "daysUntilPasswordExpires": zod.number()
+})
+
+
+/**
+ * @summary End the current session
+ */
+export const LogoutResponse = zod.void()
+
+
+/**
+ * @summary Get the currently authenticated user
+ */
+export const GetCurrentUserResponse = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "themeColor": zod.string(),
+  "passwordChangedAt": zod.string(),
+  "mustChangePassword": zod.boolean(),
+  "daysUntilPasswordExpires": zod.number()
+})
+
+
+/**
+ * @summary Change the current user's password (resets the 90-day expiry)
+ */
+export const changePasswordBodyNewPasswordMin = 8;
+
+
+
+export const ChangePasswordBody = zod.object({
+  "currentPassword": zod.string(),
+  "newPassword": zod.string().min(changePasswordBodyNewPasswordMin)
+})
+
+export const ChangePasswordResponse = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "themeColor": zod.string(),
+  "passwordChangedAt": zod.string(),
+  "mustChangePassword": zod.boolean(),
+  "daysUntilPasswordExpires": zod.number()
+})
+
+
+/**
+ * @summary Update user preferences (e.g. theme color)
+ */
+export const UpdateSettingsBody = zod.object({
+  "themeColor": zod.string().optional()
+})
+
+export const UpdateSettingsResponse = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "themeColor": zod.string(),
+  "passwordChangedAt": zod.string(),
+  "mustChangePassword": zod.boolean(),
+  "daysUntilPasswordExpires": zod.number()
+})
+
+
+/**
  * @summary Request a presigned URL to upload a file
  */
 export const RequestUploadUrlBody = zod.object({
@@ -37,6 +138,7 @@ export const RequestUploadUrlResponse = zod.object({
  */
 export const ListDocumentsResponseItem = zod.object({
   "id": zod.number(),
+  "userId": zod.number().optional(),
   "fileName": zod.string(),
   "objectPath": zod.string(),
   "contentType": zod.string(),
@@ -62,6 +164,7 @@ export const CreateDocumentBody = zod.object({
 
 export const CreateDocumentResponse = zod.object({
   "id": zod.number(),
+  "userId": zod.number().optional(),
   "fileName": zod.string(),
   "objectPath": zod.string(),
   "contentType": zod.string(),
@@ -84,6 +187,7 @@ export const GetDocumentParams = zod.object({
 
 export const GetDocumentResponse = zod.object({
   "id": zod.number(),
+  "userId": zod.number().optional(),
   "fileName": zod.string(),
   "objectPath": zod.string(),
   "contentType": zod.string(),
@@ -124,6 +228,8 @@ export const ListTransactionsResponseItem = zod.object({
   "category": zod.string(),
   "date": zod.string().describe('Date in YYYY-MM-DD format'),
   "description": zod.string().nullish(),
+  "dueDate": zod.string().nullish().describe('Date the bill is due, YYYY-MM-DD format'),
+  "paid": zod.boolean(),
   "createdAt": zod.string()
 })
 export const ListTransactionsResponse = zod.array(ListTransactionsResponseItem)
@@ -143,7 +249,9 @@ export const CreateTransactionBody = zod.object({
   "category": zod.string().min(1),
   "date": zod.string(),
   "description": zod.string().optional(),
-  "documentId": zod.number().optional()
+  "documentId": zod.number().optional(),
+  "dueDate": zod.string().optional(),
+  "paid": zod.boolean().optional()
 })
 
 export const CreateTransactionResponse = zod.object({
@@ -155,6 +263,8 @@ export const CreateTransactionResponse = zod.object({
   "category": zod.string(),
   "date": zod.string().describe('Date in YYYY-MM-DD format'),
   "description": zod.string().nullish(),
+  "dueDate": zod.string().nullish().describe('Date the bill is due, YYYY-MM-DD format'),
+  "paid": zod.boolean(),
   "createdAt": zod.string()
 })
 
@@ -175,6 +285,8 @@ export const GetTransactionResponse = zod.object({
   "category": zod.string(),
   "date": zod.string().describe('Date in YYYY-MM-DD format'),
   "description": zod.string().nullish(),
+  "dueDate": zod.string().nullish().describe('Date the bill is due, YYYY-MM-DD format'),
+  "paid": zod.boolean(),
   "createdAt": zod.string()
 })
 
@@ -196,7 +308,9 @@ export const UpdateTransactionBody = zod.object({
   "amount": zod.number().optional(),
   "category": zod.string().min(1).optional(),
   "date": zod.string().optional(),
-  "description": zod.string().optional()
+  "description": zod.string().optional(),
+  "dueDate": zod.string().optional(),
+  "paid": zod.boolean().optional()
 })
 
 export const UpdateTransactionResponse = zod.object({
@@ -208,6 +322,8 @@ export const UpdateTransactionResponse = zod.object({
   "category": zod.string(),
   "date": zod.string().describe('Date in YYYY-MM-DD format'),
   "description": zod.string().nullish(),
+  "dueDate": zod.string().nullish().describe('Date the bill is due, YYYY-MM-DD format'),
+  "paid": zod.boolean(),
   "createdAt": zod.string()
 })
 
@@ -246,6 +362,20 @@ export const GetCategoryBreakdownResponse = zod.array(GetCategoryBreakdownRespon
 
 
 /**
+ * @summary Unpaid expense transactions (bills), sorted by due date
+ */
+export const GetBillsDueResponseItem = zod.object({
+  "id": zod.number(),
+  "vendor": zod.string(),
+  "amount": zod.number(),
+  "category": zod.string(),
+  "dueDate": zod.string(),
+  "status": zod.enum(['upcoming', 'due-soon', 'overdue'])
+})
+export const GetBillsDueResponse = zod.array(GetBillsDueResponseItem)
+
+
+/**
  * @summary Income vs expense trend over the last 6 months
  */
 export const GetMonthlyTrendResponseItem = zod.object({
@@ -254,5 +384,43 @@ export const GetMonthlyTrendResponseItem = zod.object({
   "expenses": zod.number()
 })
 export const GetMonthlyTrendResponse = zod.array(GetMonthlyTrendResponseItem)
+
+
+/**
+ * @summary Profit & Loss / Income Statement
+ */
+export const GetIncomeStatementQueryParams = zod.object({
+  "startDate": zod.coerce.string().optional(),
+  "endDate": zod.coerce.string().optional()
+})
+
+export const GetIncomeStatementResponse = zod.object({
+  "periodStart": zod.string(),
+  "periodEnd": zod.string(),
+  "income": zod.array(zod.object({
+  "category": zod.string(),
+  "amount": zod.number()
+})),
+  "totalIncome": zod.number(),
+  "expenses": zod.array(zod.object({
+  "category": zod.string(),
+  "amount": zod.number()
+})),
+  "totalExpenses": zod.number(),
+  "netIncome": zod.number()
+})
+
+
+/**
+ * @summary Simplified balance sheet (cash on hand, outstanding bills, equity)
+ */
+export const GetBalanceSheetResponse = zod.object({
+  "asOfDate": zod.string(),
+  "cashOnHand": zod.number(),
+  "totalAssets": zod.number(),
+  "outstandingBills": zod.number(),
+  "totalLiabilities": zod.number(),
+  "equity": zod.number()
+})
 
 

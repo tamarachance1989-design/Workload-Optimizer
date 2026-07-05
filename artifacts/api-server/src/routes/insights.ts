@@ -1,16 +1,21 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db, transactionsTable, documentsTable } from "@workspace/db";
 import {
   GetFinancialSummaryResponse,
   GetCategoryBreakdownResponseItem,
   GetMonthlyTrendResponseItem,
+  GetBillsDueResponseItem,
 } from "@workspace/api-zod";
+import { requireAuth } from "../lib/auth";
 
 const router: IRouter = Router();
 
-router.get("/insights/summary", async (_req: Request, res: Response) => {
-  const rows = await db.select().from(transactionsTable);
+router.get("/insights/summary", requireAuth, async (req: Request, res: Response) => {
+  const rows = await db
+    .select()
+    .from(transactionsTable)
+    .where(eq(transactionsTable.userId, req.user!.id));
 
   const totalIncome = rows
     .filter((t) => t.type === "income")
@@ -22,7 +27,9 @@ router.get("/insights/summary", async (_req: Request, res: Response) => {
   const [{ count: documentsProcessed }] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(documentsTable)
-    .where(sql`${documentsTable.status} = 'completed'`);
+    .where(
+      and(eq(documentsTable.userId, req.user!.id), sql`${documentsTable.status} = 'completed'`),
+    );
 
   res.json(
     GetFinancialSummaryResponse.parse({
@@ -35,8 +42,48 @@ router.get("/insights/summary", async (_req: Request, res: Response) => {
   );
 });
 
-router.get("/insights/category-breakdown", async (_req: Request, res: Response) => {
-  const rows = await db.select().from(transactionsTable);
+router.get("/insights/bills-due", requireAuth, async (req: Request, res: Response) => {
+  const rows = await db
+    .select()
+    .from(transactionsTable)
+    .where(
+      and(
+        eq(transactionsTable.userId, req.user!.id),
+        eq(transactionsTable.type, "expense"),
+        eq(transactionsTable.paid, false),
+      ),
+    );
+
+  const today = new Date().toISOString().slice(0, 10);
+  const soonThreshold = new Date();
+  soonThreshold.setDate(soonThreshold.getDate() + 7);
+  const soon = soonThreshold.toISOString().slice(0, 10);
+
+  const bills = rows
+    .filter((t) => t.dueDate != null)
+    .map((t) => {
+      const dueDate = t.dueDate as string;
+      const status: "upcoming" | "due-soon" | "overdue" =
+        dueDate < today ? "overdue" : dueDate <= soon ? "due-soon" : "upcoming";
+      return {
+        id: t.id,
+        vendor: t.vendor,
+        amount: t.amount,
+        category: t.category,
+        dueDate,
+        status,
+      };
+    })
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+  res.json(bills.map((b) => GetBillsDueResponseItem.parse(b)));
+});
+
+router.get("/insights/category-breakdown", requireAuth, async (req: Request, res: Response) => {
+  const rows = await db
+    .select()
+    .from(transactionsTable)
+    .where(eq(transactionsTable.userId, req.user!.id));
 
   const byCategory = new Map<string, { transactionCount: number; totalAmount: number }>();
   for (const t of rows) {
@@ -53,8 +100,11 @@ router.get("/insights/category-breakdown", async (_req: Request, res: Response) 
   res.json(result.map((r) => GetCategoryBreakdownResponseItem.parse(r)));
 });
 
-router.get("/insights/monthly-trend", async (_req: Request, res: Response) => {
-  const rows = await db.select().from(transactionsTable);
+router.get("/insights/monthly-trend", requireAuth, async (req: Request, res: Response) => {
+  const rows = await db
+    .select()
+    .from(transactionsTable)
+    .where(eq(transactionsTable.userId, req.user!.id));
 
   const now = new Date();
   const months: { key: string; month: string }[] = [];

@@ -6,6 +6,7 @@ import {
   CreateTransactionResponse,
   UpdateTransactionBody,
 } from "@workspace/api-zod";
+import { requireAuth } from "../lib/auth";
 
 const router: IRouter = Router();
 
@@ -16,10 +17,10 @@ function serializeTransaction(tx: typeof transactionsTable.$inferSelect) {
   });
 }
 
-router.get("/transactions", async (req: Request, res: Response) => {
+router.get("/transactions", requireAuth, async (req: Request, res: Response) => {
   const { type, category } = req.query;
 
-  const conditions = [];
+  const conditions = [eq(transactionsTable.userId, req.user!.id)];
   if (typeof type === "string") {
     conditions.push(eq(transactionsTable.type, type));
   }
@@ -30,26 +31,32 @@ router.get("/transactions", async (req: Request, res: Response) => {
   const rows = await db
     .select()
     .from(transactionsTable)
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .where(and(...conditions))
     .orderBy(desc(transactionsTable.date), desc(transactionsTable.id));
 
   res.json(rows.map(serializeTransaction));
 });
 
-router.post("/transactions", async (req: Request, res: Response) => {
+router.post("/transactions", requireAuth, async (req: Request, res: Response) => {
   const parsed = CreateTransactionBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Missing or invalid required fields" });
     return;
   }
 
-  const [created] = await db.insert(transactionsTable).values(parsed.data).returning();
+  const [created] = await db
+    .insert(transactionsTable)
+    .values({ ...parsed.data, userId: req.user!.id })
+    .returning();
   res.status(201).json(serializeTransaction(created));
 });
 
-router.get("/transactions/:id", async (req: Request, res: Response) => {
+router.get("/transactions/:id", requireAuth, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const [tx] = await db.select().from(transactionsTable).where(eq(transactionsTable.id, id));
+  const [tx] = await db
+    .select()
+    .from(transactionsTable)
+    .where(and(eq(transactionsTable.id, id), eq(transactionsTable.userId, req.user!.id)));
   if (!tx) {
     res.status(404).json({ error: "Not found" });
     return;
@@ -57,7 +64,7 @@ router.get("/transactions/:id", async (req: Request, res: Response) => {
   res.json(serializeTransaction(tx));
 });
 
-router.patch("/transactions/:id", async (req: Request, res: Response) => {
+router.patch("/transactions/:id", requireAuth, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const parsed = UpdateTransactionBody.safeParse(req.body);
   if (!parsed.success) {
@@ -65,7 +72,10 @@ router.patch("/transactions/:id", async (req: Request, res: Response) => {
     return;
   }
 
-  const [existing] = await db.select().from(transactionsTable).where(eq(transactionsTable.id, id));
+  const [existing] = await db
+    .select()
+    .from(transactionsTable)
+    .where(and(eq(transactionsTable.id, id), eq(transactionsTable.userId, req.user!.id)));
   if (!existing) {
     res.status(404).json({ error: "Not found" });
     return;
@@ -80,9 +90,12 @@ router.patch("/transactions/:id", async (req: Request, res: Response) => {
   res.json(serializeTransaction(updated));
 });
 
-router.delete("/transactions/:id", async (req: Request, res: Response) => {
+router.delete("/transactions/:id", requireAuth, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const [tx] = await db.select().from(transactionsTable).where(eq(transactionsTable.id, id));
+  const [tx] = await db
+    .select()
+    .from(transactionsTable)
+    .where(and(eq(transactionsTable.id, id), eq(transactionsTable.userId, req.user!.id)));
   if (!tx) {
     res.status(404).json({ error: "Not found" });
     return;

@@ -6,17 +6,28 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './authUser';
+export * from './balanceSheet';
+export * from './billDue';
+export * from './billStatus';
 export * from './categoryBreakdown';
+export * from './changePasswordInput';
 export * from './document';
 export * from './documentInput';
 export * from './documentStatus';
 export * from './financialSummary';
+export * from './getIncomeStatementParams';
 export * from './healthStatus';
+export * from './incomeStatement';
 export * from './listTransactionsParams';
+export * from './loginInput';
 export * from './monthlyTrend';
+export * from './registerInput';
+export * from './reportLineItem';
 export * from './transaction';
 export * from './transactionInput';
 export * from './transactionType';
 export * from './transactionUpdate';
+export * from './updateSettingsInput';
 export * from './uploadUrlRequest';
 export * from './uploadUrlResponse';

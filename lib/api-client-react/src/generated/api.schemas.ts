@@ -9,6 +9,40 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface RegisterInput {
+  /**
+     * @minLength 3
+     * @maxLength 64
+     */
+  username: string;
+  /** @minLength 8 */
+  password: string;
+}
+
+export interface LoginInput {
+  username: string;
+  password: string;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  /** @minLength 8 */
+  newPassword: string;
+}
+
+export interface UpdateSettingsInput {
+  themeColor?: string;
+}
+
+export interface AuthUser {
+  id: number;
+  username: string;
+  themeColor: string;
+  passwordChangedAt: string;
+  mustChangePassword: boolean;
+  daysUntilPasswordExpires: number;
+}
+
 export interface UploadUrlRequest {
   name: string;
   size: number;
@@ -31,6 +65,7 @@ export const DocumentStatus = {
 
 export interface Document {
   id: number;
+  userId?: number;
   fileName: string;
   objectPath: string;
   contentType: string;
@@ -74,6 +109,12 @@ export interface Transaction {
   date: string;
   /** @nullable */
   description?: string | null;
+  /**
+     * Date the bill is due, YYYY-MM-DD format
+     * @nullable
+     */
+  dueDate?: string | null;
+  paid: boolean;
   createdAt: string;
 }
 
@@ -87,6 +128,8 @@ export interface TransactionInput {
   date: string;
   description?: string;
   documentId?: number;
+  dueDate?: string;
+  paid?: boolean;
 }
 
 export interface TransactionUpdate {
@@ -98,6 +141,8 @@ export interface TransactionUpdate {
   category?: string;
   date?: string;
   description?: string;
+  dueDate?: string;
+  paid?: boolean;
 }
 
 export interface FinancialSummary {
@@ -121,8 +166,55 @@ export interface MonthlyTrend {
   expenses: number;
 }
 
+export type BillStatus = typeof BillStatus[keyof typeof BillStatus];
+
+
+export const BillStatus = {
+  upcoming: 'upcoming',
+  'due-soon': 'due-soon',
+  overdue: 'overdue',
+} as const;
+
+export interface BillDue {
+  id: number;
+  vendor: string;
+  amount: number;
+  category: string;
+  dueDate: string;
+  status: BillStatus;
+}
+
+export interface ReportLineItem {
+  category: string;
+  amount: number;
+}
+
+export interface IncomeStatement {
+  periodStart: string;
+  periodEnd: string;
+  income: ReportLineItem[];
+  totalIncome: number;
+  expenses: ReportLineItem[];
+  totalExpenses: number;
+  netIncome: number;
+}
+
+export interface BalanceSheet {
+  asOfDate: string;
+  cashOnHand: number;
+  totalAssets: number;
+  outstandingBills: number;
+  totalLiabilities: number;
+  equity: number;
+}
+
 export type ListTransactionsParams = {
 type?: TransactionType;
 category?: string;
+};
+
+export type GetIncomeStatementParams = {
+startDate?: string;
+endDate?: string;
 };
 

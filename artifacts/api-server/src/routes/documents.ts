@@ -1,9 +1,10 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db, documentsTable, transactionsTable } from "@workspace/db";
 import { CreateDocumentBody, CreateDocumentResponse } from "@workspace/api-zod";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
 import { extractReceiptData } from "../lib/receiptExtraction";
+import { requireAuth } from "../lib/auth";
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
@@ -15,15 +16,16 @@ function serializeDocument(doc: typeof documentsTable.$inferSelect) {
   });
 }
 
-router.get("/documents", async (req: Request, res: Response) => {
+router.get("/documents", requireAuth, async (req: Request, res: Response) => {
   const rows = await db
     .select()
     .from(documentsTable)
+    .where(eq(documentsTable.userId, req.user!.id))
     .orderBy(documentsTable.createdAt);
   res.json(rows.map(serializeDocument).reverse());
 });
 
-router.post("/documents", async (req: Request, res: Response) => {
+router.post("/documents", requireAuth, async (req: Request, res: Response) => {
   const parsed = CreateDocumentBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Missing or invalid required fields" });
@@ -31,10 +33,11 @@ router.post("/documents", async (req: Request, res: Response) => {
   }
 
   const { fileName, objectPath, contentType } = parsed.data;
+  const userId = req.user!.id;
 
   const [created] = await db
     .insert(documentsTable)
-    .values({ fileName, objectPath, contentType, status: "processing" })
+    .values({ userId, fileName, objectPath, contentType, status: "processing" })
     .returning();
 
   res.status(201).json(serializeDocument(created));
@@ -59,6 +62,7 @@ router.post("/documents", async (req: Request, res: Response) => {
 
       if (updated && extracted.vendor && extracted.amount != null && extracted.date) {
         await db.insert(transactionsTable).values({
+          userId,
           documentId: updated.id,
           type: "expense",
           vendor: extracted.vendor,
@@ -81,9 +85,12 @@ router.post("/documents", async (req: Request, res: Response) => {
   })();
 });
 
-router.get("/documents/:id", async (req: Request, res: Response) => {
+router.get("/documents/:id", requireAuth, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const [doc] = await db.select().from(documentsTable).where(eq(documentsTable.id, id));
+  const [doc] = await db
+    .select()
+    .from(documentsTable)
+    .where(and(eq(documentsTable.id, id), eq(documentsTable.userId, req.user!.id)));
   if (!doc) {
     res.status(404).json({ error: "Not found" });
     return;
@@ -91,9 +98,12 @@ router.get("/documents/:id", async (req: Request, res: Response) => {
   res.json(serializeDocument(doc));
 });
 
-router.delete("/documents/:id", async (req: Request, res: Response) => {
+router.delete("/documents/:id", requireAuth, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const [doc] = await db.select().from(documentsTable).where(eq(documentsTable.id, id));
+  const [doc] = await db
+    .select()
+    .from(documentsTable)
+    .where(and(eq(documentsTable.id, id), eq(documentsTable.userId, req.user!.id)));
   if (!doc) {
     res.status(404).json({ error: "Not found" });
     return;

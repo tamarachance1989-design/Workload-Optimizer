@@ -36,6 +36,7 @@ import {
 } from "@workspace/api-client-react";
 import type { Transaction, TransactionInput } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Pencil, Trash2, ArrowUpRight, ArrowDownRight } from "lucide-react";
 
 const emptyForm: TransactionInput = {
@@ -45,6 +46,8 @@ const emptyForm: TransactionInput = {
   category: "",
   date: new Date().toISOString().slice(0, 10),
   description: "",
+  dueDate: "",
+  paid: true,
 };
 
 function currency(n: number) {
@@ -80,15 +83,18 @@ export default function Transactions() {
       category: t.category,
       date: t.date,
       description: t.description ?? "",
+      dueDate: t.dueDate ?? "",
+      paid: t.paid,
     });
     setDialogOpen(true);
   };
 
   const handleSubmit = async () => {
+    const data: TransactionInput = { ...form, dueDate: form.dueDate || undefined };
     if (editing) {
-      await updateTransaction.mutateAsync({ id: editing.id, data: form });
+      await updateTransaction.mutateAsync({ id: editing.id, data });
     } else {
-      await createTransaction.mutateAsync({ data: form });
+      await createTransaction.mutateAsync({ data });
     }
     await invalidate();
     setDialogOpen(false);
@@ -96,6 +102,11 @@ export default function Transactions() {
 
   const handleDelete = async (id: number) => {
     await deleteTransaction.mutateAsync({ id });
+    await invalidate();
+  };
+
+  const handleTogglePaid = async (t: Transaction) => {
+    await updateTransaction.mutateAsync({ id: t.id, data: { paid: !t.paid } });
     await invalidate();
   };
 
@@ -134,6 +145,7 @@ export default function Transactions() {
                     <TableHead>Category</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Type</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead className="text-right">Amount</TableHead>
                     <TableHead className="w-20"></TableHead>
                   </TableRow>
@@ -155,6 +167,25 @@ export default function Transactions() {
                           <span className="inline-flex items-center gap-1 text-destructive">
                             <ArrowDownRight className="h-3.5 w-3.5" /> Expense
                           </span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {t.type === "expense" ? (
+                          <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                            <Checkbox
+                              checked={t.paid}
+                              onCheckedChange={() => handleTogglePaid(t)}
+                            />
+                            {t.paid ? (
+                              <span className="text-muted-foreground">Paid</span>
+                            ) : (
+                              <span className="text-[hsl(0,70%,45%)]">
+                                Unpaid{t.dueDate ? ` · due ${t.dueDate}` : ""}
+                              </span>
+                            )}
+                          </label>
+                        ) : (
+                          <span className="text-muted-foreground text-sm">—</span>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
@@ -248,6 +279,25 @@ export default function Transactions() {
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
             </div>
+            {form.type === "expense" && (
+              <div className="grid grid-cols-2 gap-4 items-end">
+                <div className="space-y-2">
+                  <Label>Due date (optional)</Label>
+                  <Input
+                    type="date"
+                    value={form.dueDate ?? ""}
+                    onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+                  />
+                </div>
+                <label className="flex items-center gap-2 pb-2">
+                  <Checkbox
+                    checked={form.paid ?? true}
+                    onCheckedChange={(checked) => setForm({ ...form, paid: Boolean(checked) })}
+                  />
+                  <span className="text-sm">Paid</span>
+                </label>
+              </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>

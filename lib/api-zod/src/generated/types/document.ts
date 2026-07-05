@@ -9,6 +9,7 @@ import type { DocumentStatus } from './documentStatus';
 
 export interface Document {
   id: number;
+  userId?: number;
   fileName: string;
   objectPath: string;
   contentType: string;

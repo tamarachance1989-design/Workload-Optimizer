@@ -1,8 +1,12 @@
-import { pgTable, serial, text, real, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, real, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
+import { usersTable } from "./users";
 
 export const transactionsTable = pgTable("transactions", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
   documentId: integer("document_id"),
   type: text("type").notNull(),
   vendor: text("vendor").notNull(),
@@ -10,6 +14,8 @@ export const transactionsTable = pgTable("transactions", {
   category: text("category").notNull(),
   date: text("date").notNull(),
   description: text("description"),
+  dueDate: text("due_date"),
+  paid: boolean("paid").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

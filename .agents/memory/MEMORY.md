@@ -1,1 +1,4 @@
 - [Drizzle timestamp columns vs Zod string schemas](drizzle-timestamp-zod-serialization.md) — orval-generated response schemas expect ISO strings; drizzle `timestamp()` columns return JS `Date` objects and fail `.parse()` at runtime.
+- [Session-based auth + password expiry pattern](session-auth-password-expiry.md) — scrypt hashing, 90-day forced rotation via server-computed `mustChangePassword` flag.
+- [Per-user theme color via CSS var overrides](user-theme-color-css-vars.md) — persist a hue choice server-side, apply client-side without rebuilds.
+- [Vite artifact build fails from bash](vite-artifact-build-needs-workflow-env.md) — expected; use typecheck + running workflow instead.
